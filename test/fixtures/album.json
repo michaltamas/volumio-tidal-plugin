@@ -1,0 +1,11 @@
+{
+  "id": 306204975,
+  "title": "Minne",
+  "cover": "910f856e-116e-45dd-9242-2dbaf9473722",
+  "releaseDate": "2023-10-06",
+  "numberOfTracks": 12,
+  "audioQuality": "LOSSLESS",
+  "mediaMetadata": { "tags": ["LOSSLESS", "HIRES_LOSSLESS"] },
+  "artist": { "id": 5, "name": "Holland Baroque" },
+  "artists": [{ "id": 5, "name": "Holland Baroque" }]
+}

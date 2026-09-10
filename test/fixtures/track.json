@@ -1,0 +1,12 @@
+{
+  "id": 317688866,
+  "title": "Aja",
+  "duration": 478,
+  "streamReady": true,
+  "allowStreaming": true,
+  "audioQuality": "LOSSLESS",
+  "mediaMetadata": { "tags": ["LOSSLESS", "HIRES_LOSSLESS"] },
+  "artist": { "id": 10334, "name": "Steely Dan" },
+  "artists": [{ "id": 10334, "name": "Steely Dan" }, { "id": 1, "name": "Guest" }],
+  "album": { "id": 317688860, "title": "Aja", "cover": "910f856e-116e-45dd-9242-2dbaf9473722" }
+}
