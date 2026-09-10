@@ -94,6 +94,14 @@ test('seek waits up to 30 s for the cache and then throws still_downloading', as
   await assert.rejects(() => slow.player.seek(5000), (e) => e.code === 'still_downloading');
 });
 
+test('seek gives up quietly when another track starts during the wait', async () => {
+  const { player, mpd } = makePlayer({ infos: { 1: dashInfo(1), 2: dashInfo(2) }, sleep: async () => { await player.clearAddPlayTrack({ uri: 'tidal:track:2' }); } });
+  await player.clearAddPlayTrack({ uri: 'tidal:track:1' });
+  mpd.cmds.length = 0;
+  await player.seek(5000);
+  assert.deepEqual(mpd.cmds, ['stop', 'clear', 'add "http://127.0.0.1:7780/tidal/2.flac"', 'play'], 'no seek commands for the old track');
+});
+
 test('pause, resume, stop map to MPD commands; reset clears the current track', async () => {
   const { player, mpd } = makePlayer();
   await player.pause(); await player.resume(); await player.stop();

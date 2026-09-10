@@ -52,3 +52,12 @@ test('parsePlaybackInfo handles a BTS response and flags encryption', () => {
 test('parsePlaybackInfo throws on unknown manifest types', () => {
   assert.throws(() => parsePlaybackInfo({ trackId: 1, manifestMimeType: 'application/vnd.tidal.emu', manifest: b64('{}') }), /Unknown manifest type/);
 });
+
+test('real Tidal manifest parses to a long HLS playlist', () => {
+  const real = fs.readFileSync(path.join(__dirname, 'fixtures/dash-manifest-real.xml'), 'utf8');
+  const out = dashToHls(real);
+  assert.ok(out.segmentCount > 10, 'segments: ' + out.segmentCount);
+  assert.equal(out.codecs, 'flac');
+  assert.ok(out.sampleRate >= 44100);
+  assert.equal((out.hls.match(/^https:\/\//gm) || []).length, out.segmentCount);
+});

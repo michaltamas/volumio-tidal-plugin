@@ -325,31 +325,36 @@ ControllerTidal.prototype.clearCache = function () {
 
 // ---------- browsing ----------
 
-ControllerTidal.prototype.wrapBrowse = function (promise) {
+// A rejected browse promise leaves the UI waiting forever, so failures resolve to an
+// empty result after a toast explaining what went wrong.
+ControllerTidal.prototype.wrapBrowse = function (promise, fallback) {
   const self = this;
   return toKew(promise.catch((err) => {
     if (!self.handleAuthFailure(err)) {
       self.log().error('browse failed: ' + (err && err.message));
-      self.toast('error', err && err.status === undefined && /fetch/i.test(err.message || '') ? 'TIDAL_UNREACHABLE' : 'TIDAL_ERROR', { error: err && err.message });
+      const detail = err && err.body && err.body.userMessage ? err.body.userMessage : (err && err.message) || 'unknown';
+      self.toast('error', err && err.status === undefined && /fetch/i.test(err.message || '') ? 'TIDAL_UNREACHABLE' : 'TIDAL_ERROR', { error: detail });
     }
-    throw err;
+    return fallback;
   }));
 };
 
+const EMPTY_NAV = () => ({ navigation: { prev: { uri: 'tidal' }, lists: [] } });
+
 ControllerTidal.prototype.handleBrowseUri = function (uri) {
-  return this.wrapBrowse(this.browser.browse(uri));
+  return this.wrapBrowse(this.browser.browse(uri), EMPTY_NAV());
 };
 
 ControllerTidal.prototype.explodeUri = function (uri) {
-  return this.wrapBrowse(this.browser.explode(uri));
+  return this.wrapBrowse(this.browser.explode(uri), []);
 };
 
 ControllerTidal.prototype.search = function (query) {
-  return this.wrapBrowse(this.browser.search(query));
+  return this.wrapBrowse(this.browser.search(query), []);
 };
 
 ControllerTidal.prototype.goto = function (data) {
-  return this.wrapBrowse(this.browser.goto(data));
+  return this.wrapBrowse(this.browser.goto(data), EMPTY_NAV());
 };
 
 // ---------- playback ----------

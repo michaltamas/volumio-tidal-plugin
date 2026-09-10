@@ -30,8 +30,8 @@ function fakeApi(routes) {
       if (out instanceof Error) throw out;
       return out;
     },
-    async getAll(path, params = {}) {
-      calls.push({ path, params, all: true });
+    async getAll(path, params = {}, opts = {}) {
+      calls.push({ path, params, opts, all: true });
       const out = find(path)(params, path);
       if (out instanceof Error) throw out;
       return out.items;
@@ -90,6 +90,8 @@ test('my collection sections map favourites, playlists and mixes', async () => {
   const fav = api.calls.find((c) => c.path === 'users/42/favorites/albums');
   assert.deepEqual(fav.params, { order: 'DATE', orderDirection: 'DESC' });
   assert.ok(fav.all, 'favourites are paged with getAll');
+  const pl = api.calls.find((c) => c.path === 'users/42/playlistsAndFavoritePlaylists');
+  assert.equal(pl.opts.pageSize, 50, 'Tidal caps this endpoint at 50 per page');
 });
 
 test('album page lists tracks with album fallback and navigation.info', async () => {
