@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TidalPlayer, PlaybackError } = require('../lib/player');
+const { TidalPlayer, PlaybackError, formatSampleRate } = require('../lib/player');
 
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o), 'utf8').toString('base64');
 const dashXml = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/dash-manifest.xml'), 'utf8');
@@ -100,6 +100,21 @@ test('seek gives up quietly when another track starts during the wait', async ()
   mpd.cmds.length = 0;
   await player.seek(5000);
   assert.deepEqual(mpd.cmds, ['stop', 'clear', 'add "http://127.0.0.1:7780/tidal/2.flac"', 'play'], 'no seek commands for the old track');
+});
+
+test('play and prefetch write the real format onto the queue item; AAC clears the HiRes hint', async () => {
+  const { player } = makePlayer({ infos: { 1: dashInfo(1), 2: dashInfo(2), 3: btsInfo(3) } });
+  const t1 = { uri: 'tidal:track:1', samplerate: 'HiRes' };
+  const t2 = { uri: 'tidal:track:2', samplerate: 'HiRes' };
+  const t3 = { uri: 'tidal:track:3', samplerate: 'HiRes' };
+  await player.clearAddPlayTrack(t1);
+  await player.prefetch(t2);
+  await player.clearAddPlayTrack(t3);
+  assert.equal(t1.samplerate, '96 kHz'); assert.equal(t1.bitdepth, '24 bit');
+  assert.equal(t2.samplerate, '96 kHz'); assert.equal(t2.bitdepth, '24 bit');
+  assert.equal(t3.samplerate, undefined); assert.equal(t3.bitdepth, undefined);
+  assert.equal(formatSampleRate(44100), '44.1 kHz');
+  assert.equal(formatSampleRate(192000), '192 kHz');
 });
 
 test('pause, resume, stop map to MPD commands; reset clears the current track', async () => {
