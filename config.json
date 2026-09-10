@@ -1,0 +1,13 @@
+{
+  "quality": { "type": "string", "value": "HI_RES_LOSSLESS" },
+  "cache_mb": { "type": "number", "value": 1024 },
+  "proxy_port": { "type": "number", "value": 7780 },
+  "debug": { "type": "boolean", "value": false },
+  "access_token": { "type": "string", "value": "" },
+  "refresh_token": { "type": "string", "value": "" },
+  "expires_at": { "type": "number", "value": 0 },
+  "user_id": { "type": "string", "value": "" },
+  "country_code": { "type": "string", "value": "" },
+  "username": { "type": "string", "value": "" },
+  "plan": { "type": "string", "value": "" }
+}

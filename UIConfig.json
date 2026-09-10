@@ -1,0 +1,113 @@
+{
+  "page": { "label": "TRANSLATE.TIDAL_CONFIGURATION" },
+  "sections": [
+    {
+      "id": "account",
+      "element": "section",
+      "label": "TRANSLATE.ACCOUNT",
+      "icon": "fa-user",
+      "content": [
+        {
+          "id": "login",
+          "element": "button",
+          "label": "TRANSLATE.LOGIN",
+          "description": "TRANSLATE.LOGIN_INTRO",
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": { "endpoint": "music_service/tidal", "method": "startLogin", "data": "" }
+          }
+        },
+        {
+          "id": "login_code",
+          "element": "button",
+          "label": "TRANSLATE.LOGIN_CODE_LABEL",
+          "description": "TRANSLATE.LOGIN_CODE_DESC",
+          "button_label": "TRANSLATE.OPEN_LINK",
+          "hidden": true,
+          "onClick": { "type": "openUrl", "url": "https://link.tidal.com" }
+        },
+        {
+          "id": "login_cancel",
+          "element": "button",
+          "label": "TRANSLATE.CANCEL",
+          "hidden": true,
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": { "endpoint": "music_service/tidal", "method": "cancelLogin", "data": "" }
+          }
+        },
+        {
+          "id": "logout",
+          "element": "button",
+          "label": "TRANSLATE.LOGGED_IN_AS",
+          "button_label": "TRANSLATE.LOGOUT",
+          "hidden": true,
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": { "endpoint": "music_service/tidal", "method": "logout", "data": "" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "playback",
+      "element": "section",
+      "label": "TRANSLATE.PLAYBACK",
+      "icon": "fa-play",
+      "onSave": { "type": "controller", "endpoint": "music_service/tidal", "method": "saveSettings" },
+      "saveButton": { "label": "TRANSLATE.SAVE", "data": ["quality", "cache_mb"] },
+      "content": [
+        {
+          "id": "quality",
+          "element": "select",
+          "label": "TRANSLATE.QUALITY",
+          "description": "TRANSLATE.QUALITY_DESC",
+          "value": { "value": "HI_RES_LOSSLESS", "label": "TRANSLATE.QUALITY_HIRES" },
+          "options": [
+            { "value": "HI_RES_LOSSLESS", "label": "TRANSLATE.QUALITY_HIRES" },
+            { "value": "HIGH", "label": "TRANSLATE.QUALITY_AAC" }
+          ]
+        },
+        {
+          "id": "cache_mb",
+          "element": "input",
+          "type": "number",
+          "label": "TRANSLATE.CACHE_MB",
+          "description": "TRANSLATE.CACHE_MB_DESC",
+          "value": 1024,
+          "attributes": [{ "min": 256 }, { "step": 64 }]
+        },
+        {
+          "id": "clear_cache",
+          "element": "button",
+          "label": "TRANSLATE.CLEAR_CACHE",
+          "onClick": {
+            "type": "emit",
+            "message": "callMethod",
+            "data": { "endpoint": "music_service/tidal", "method": "clearCache", "data": "" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "element": "section",
+      "label": "TRANSLATE.DIAGNOSTICS",
+      "icon": "fa-bug",
+      "onSave": { "type": "controller", "endpoint": "music_service/tidal", "method": "saveDiagnostics" },
+      "saveButton": { "label": "TRANSLATE.SAVE", "data": ["debug"] },
+      "content": [
+        {
+          "id": "debug",
+          "element": "switch",
+          "label": "TRANSLATE.DEBUG",
+          "description": "TRANSLATE.DEBUG_DESC",
+          "value": false
+        }
+      ]
+    }
+  ]
+}
