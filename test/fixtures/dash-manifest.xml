@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" profiles="urn:mpeg:dash:profile:isoff-main:2011" type="static" minBufferTime="PT2S" mediaPresentationDuration="PT0M16.007S">
+  <Period id="0">
+    <AdaptationSet id="0" contentType="audio" mimeType="audio/mp4" segmentAlignment="true" subsegmentAlignment="true">
+      <Representation id="0" codecs="flac" bandwidth="4562000" audioSamplingRate="96000">
+        <SegmentTemplate initialization="https://sp-ad-fa.audio.tidal.com/mediatracks/ABC/0.mp4?token=t1~x" media="https://sp-ad-fa.audio.tidal.com/mediatracks/ABC/$Number$.mp4?token=t1~x" startNumber="1" timescale="96000">
+          <SegmentTimeline>
+            <S t="0" d="384000" r="2"/>
+            <S d="384672"/>
+          </SegmentTimeline>
+        </SegmentTemplate>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>
