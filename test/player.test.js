@@ -18,7 +18,7 @@ function makePlayer({ infos = {}, complete = new Set(), quality = 'HI_RES_LOSSLE
   const consume = [];
   const apiCalls = [];
   const api = { playbackInfo: async (id, q) => { apiCalls.push([id, q]); const i = infos[id]; if (i instanceof Error) throw i; return i; } };
-  const proxy = { urlFor: (id) => 'http://127.0.0.1:7780/track/' + id + '.flac' };
+  const proxy = { urlFor: (id) => 'http://127.0.0.1:7780/tidal/' + id + '.flac' };
   const cache = { isComplete: (id) => complete.has(id) };
   let t = 0;
   const player = new TidalPlayer({ api, mpd, proxy, cache, setConsume: () => consume.push(1), getQuality: () => quality, logger: { info() {}, warn() {}, error() {} }, sleep: sleep || (async (ms) => { t += ms; }), now: () => t });
@@ -28,7 +28,7 @@ function makePlayer({ infos = {}, complete = new Set(), quality = 'HI_RES_LOSSLE
 test('DASH track: resolves once, plays through the proxy and enables consume mode', async () => {
   const { player, mpd, consume, apiCalls } = makePlayer({ infos: { 317688866: dashInfo(317688866) } });
   await player.clearAddPlayTrack({ uri: 'tidal:track:317688866' });
-  assert.deepEqual(mpd.cmds, ['stop', 'clear', 'add "http://127.0.0.1:7780/track/317688866.flac"', 'play']);
+  assert.deepEqual(mpd.cmds, ['stop', 'clear', 'add "http://127.0.0.1:7780/tidal/317688866.flac"', 'play']);
   assert.equal(consume.length, 1);
   assert.deepEqual(apiCalls, [['317688866', 'HI_RES_LOSSLESS']]);
   const resolved = await player.resolve('317688866');
@@ -59,7 +59,7 @@ test('prefetch adds the next uri and enables consume; failures are swallowed', a
   const err = new Error('boom');
   const { player, mpd } = makePlayer({ infos: { 1: dashInfo(1), 2: err } });
   await player.prefetch({ uri: 'tidal:track:1' });
-  assert.deepEqual(mpd.cmds, ['add "http://127.0.0.1:7780/track/1.flac"', 'consume 1']);
+  assert.deepEqual(mpd.cmds, ['add "http://127.0.0.1:7780/tidal/1.flac"', 'consume 1']);
   await player.prefetch({ uri: 'tidal:track:2' });
   assert.equal(mpd.cmds.length, 2);
 });
@@ -70,7 +70,7 @@ test('seek on a cached DASH track reloads the proxy url and seeks; BTS seeks thr
   complete.add('1');
   mpd.cmds.length = 0;
   await player.seek(65500);
-  assert.deepEqual(mpd.cmds, ['clear', 'add "http://127.0.0.1:7780/track/1.flac"', 'play', 'seekcur 65.500']);
+  assert.deepEqual(mpd.cmds, ['clear', 'add "http://127.0.0.1:7780/tidal/1.flac"', 'play', 'seekcur 65.500']);
   assert.equal(consume.length, 2);
   await player.clearAddPlayTrack({ uri: 'tidal:track:2' });
   mpd.cmds.length = 0;
