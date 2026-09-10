@@ -393,6 +393,22 @@ ControllerTidal.prototype.seek = function (ms) {
   }));
 };
 
+// In consume mode the core delegates next/previous to the service. MPD only holds the
+// current (and maybe prefetched) track, so move the Volumio queue the way the core does
+// for non-consume services: stop, pick the index, play, refresh the track block.
+ControllerTidal.prototype.jump = function (direction) {
+  const sm = this.commandRouter.stateMachine;
+  return toKew(Promise.resolve(sm.stop()).then(() => {
+    if (direction > 0) sm.currentPosition = sm.getNextIndex();
+    else if (sm.currentRandom) sm.currentPosition = sm.randomQueue.prev();
+    else sm.currentPosition = Math.max((sm.currentPosition || 0) - 1, 0);
+    return sm.play();
+  }).then(() => sm.updateTrackBlock()));
+};
+
+ControllerTidal.prototype.next = function () { return this.jump(1); };
+ControllerTidal.prototype.previous = function () { return this.jump(-1); };
+
 ControllerTidal.prototype.pause = function () { return toKew(this.player.pause()); };
 ControllerTidal.prototype.resume = function () { return toKew(this.player.resume()); };
 ControllerTidal.prototype.stop = function () { return toKew(this.player.stop()); };
