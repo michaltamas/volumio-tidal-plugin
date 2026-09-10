@@ -1,0 +1,23 @@
+{
+  "title": "Home",
+  "rows": [
+    { "modules": [ { "type": "FEATURED_PROMOTIONS", "title": "Promo", "items": [] } ] },
+    { "modules": [ { "type": "ALBUM_LIST", "title": "New Albums",
+        "pagedList": { "items": [
+          { "id": 1, "title": "A1", "cover": "c1", "artist": { "name": "X" }, "releaseDate": "2026-01-01" },
+          { "id": 2, "title": "A2", "cover": "c2", "artist": { "name": "Y" }, "releaseDate": "2026-02-01" }
+        ], "totalNumberOfItems": 40 },
+        "showMore": { "title": "View all", "apiPath": "pages/home/view-all?moduleId=abc" } } ] },
+    { "modules": [ { "type": "TRACK_LIST", "title": "New Tracks",
+        "pagedList": { "items": [
+          { "id": 11, "title": "T1", "duration": 200, "streamReady": true, "allowStreaming": true, "artist": { "name": "X" }, "album": { "id": 1, "title": "A1", "cover": "c1" } },
+          { "id": 12, "title": "T2", "duration": 201, "streamReady": false, "allowStreaming": true, "artist": { "name": "X" }, "album": { "id": 1, "title": "A1", "cover": "c1" } }
+        ] } } ] },
+    { "modules": [ { "type": "MIX_LIST", "title": "Mixes for you",
+        "pagedList": { "items": [ { "id": "m1", "title": "Mix 1", "subTitle": "s", "images": { "MEDIUM": { "url": "https://img/m1.jpg" } } } ] } } ] },
+    { "modules": [ { "type": "PLAYLIST_LIST", "title": "From our editors",
+        "pagedList": { "items": [ { "uuid": "p1", "title": "P1", "squareImage": "s1" } ] } } ] },
+    { "modules": [ { "type": "PLAYLIST_LIST", "title": "Fifth row is skipped",
+        "pagedList": { "items": [ { "uuid": "p2", "title": "P2", "squareImage": "s2" } ] } } ] }
+  ]
+}
