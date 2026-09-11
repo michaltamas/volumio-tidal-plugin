@@ -1,22 +1,28 @@
 {
   "name": "tidal",
   "version": "0.1.0",
-  "description": "Tidal plugin for Volumio 4: browse your Tidal library and play HiRes FLAC through MPD",
+  "description": "Tidal plugin for Volumio: browse your Tidal library and play HiRes FLAC up to 24-bit/192 kHz through MPD",
   "main": "index.js",
   "scripts": {
     "test": "node --test test/*.test.js"
   },
   "author": "Michal Tamas",
-  "license": "ISC",
+  "license": "MIT",
   "volumio_info": {
     "prettyName": "Tidal",
     "icon": "fa-music",
     "plugin_type": "music_service",
     "boot_priority": 10,
-    "os": ["bookworm"],
-    "details": "Browse and play Tidal (HiRes FLAC up to 24-bit/192 kHz) through MPD",
-    "changelog": "",
-    "architectures": ["armhf", "arm64", "amd64"]
+    "os": [
+      "bookworm"
+    ],
+    "details": "Browse and play Tidal in up to 24-bit/192 kHz FLAC. Requires a Tidal subscription; HiFi or higher for lossless.",
+    "changelog": "First public release",
+    "architectures": [
+      "armhf",
+      "arm64",
+      "amd64"
+    ]
   },
   "dependencies": {
     "kew": "^0.7.0",
@@ -25,5 +31,23 @@
   "engines": {
     "volumio": ">=4",
     "node": ">=20"
-  }
+  },
+  "keywords": [
+    "volumio",
+    "volumio-plugin",
+    "tidal",
+    "music",
+    "flac",
+    "hires",
+    "mpd",
+    "streaming"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/michaltamas/volumio-tidal-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/michaltamas/volumio-tidal-plugin/issues"
+  },
+  "homepage": "https://github.com/michaltamas/volumio-tidal-plugin#readme"
 }

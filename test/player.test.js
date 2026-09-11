@@ -143,3 +143,17 @@ test('pause, resume, stop map to MPD commands; reset clears the current track', 
   player.reset();
   assert.equal(player.currentTrackId(), null);
 });
+
+test('controls return native promises even though MPD answers with kew-style thenables', async () => {
+  // Volumio's mpd plugin returns kew promises: they have .then and .fail but no .catch,
+  // so returning one straight to a caller that does .catch() throws a TypeError.
+  const kewLike = (value) => ({ then: (fn) => { fn(value); return kewLike(value); }, fail: () => {} });
+  const mpd = { cmds: [], sendMpdCommand: (c) => { mpd.cmds.push(c); return kewLike({}); } };
+  const player = new TidalPlayer({ api: {}, mpd, proxy: {}, cache: {}, setConsume: () => {}, getQuality: () => 'HIGH', logger: { info() {}, warn() {}, error() {} } });
+  for (const method of ['stop', 'pause', 'resume']) {
+    const result = player[method]();
+    assert.equal(typeof result.catch, 'function', method + '() must be catchable');
+    await result.catch(() => {});
+  }
+  assert.deepEqual(mpd.cmds, ['stop', 'pause', 'play']);
+});

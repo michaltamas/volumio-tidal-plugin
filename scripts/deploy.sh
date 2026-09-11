@@ -1,9 +1,9 @@
 #!/bin/bash
 # Deploy the plugin folder to the Volumio device and restart Volumio.
-# Usage: scripts/deploy.sh            (TIDAL_HOST=volumio@192.168.1.131 by default)
+# Usage: scripts/deploy.sh            (TIDAL_HOST=volumio@volumio.local by default)
 #        scripts/deploy.sh --smoke    (also run scripts/smoke.js on the device after restart)
 set -euo pipefail
-HOST="${TIDAL_HOST:-volumio@192.168.1.131}"
+HOST="${TIDAL_HOST:-volumio@volumio.local}"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DEST=/data/plugins/music_service/tidal
 SSH="ssh -o BatchMode=yes $HOST"
