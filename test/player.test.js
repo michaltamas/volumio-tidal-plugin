@@ -13,10 +13,11 @@ function fakeMpd() {
   return {
     cmds,
     playlistlength: 2,
+    songid: '7',
     sendMpdCommand: async function (c) {
       cmds.push(c);
       if (c.startsWith('addid')) return { Id: 7 };
-      if (c === 'status') return { playlistlength: this.playlistlength };
+      if (c === 'status') return { playlistlength: this.playlistlength, songid: this.songid, state: 'play' };
       return {};
     },
     seek: async (ms) => { cmds.push('seek ' + ms); },
@@ -80,7 +81,7 @@ test('seek on a cached DASH track reloads the proxy url and seeks; BTS seeks thr
   complete.add('1');
   mpd.cmds.length = 0;
   await player.seek(65500);
-  assert.deepEqual(mpd.cmds, ['addid "http://127.0.0.1:7780/tidal/1.flac"', 'playid 7', 'seekcur 65.500', 'status', 'delete 0:1'], 'never stop/clear: an MPD stop event makes the core skip ahead');
+  assert.deepEqual(mpd.cmds, ['addid "http://127.0.0.1:7780/tidal/1.flac"', 'playid 7', 'status', 'seekcur 65.500', 'status', 'delete 0:1'], 'the status call is the wait for MPD to make the new song current');
   assert.equal(consume.length, 2);
   await player.clearAddPlayTrack({ uri: 'tidal:track:2' });
   mpd.cmds.length = 0;
@@ -95,7 +96,7 @@ test('seek waits up to 30 s for the cache and then throws still_downloading', as
   mpd.cmds.length = 0;
   await player.seek(5000);
   assert.deepEqual(waits, [500, 500, 500]);
-  assert.equal(mpd.cmds[2], 'seekcur 5.000');
+  assert.equal(mpd.cmds[3], 'seekcur 5.000');
   complete.clear();
   let t = 0;
   const slow = makePlayer({ infos: { 1: dashInfo(1) }, sleep: async (ms) => { t += ms; } });
@@ -111,6 +112,16 @@ test('seek to the start of an uncached DASH track restarts the live stream immed
   mpd.playlistlength = 1;
   await player.seek(0);
   assert.deepEqual(mpd.cmds, ['addid "http://127.0.0.1:7780/tidal/1.flac"', 'playid 7', 'status'], 'single entry left: nothing to delete');
+});
+
+test('seek is skipped rather than failing when MPD never switches to the cached track', async () => {
+  const { player, mpd } = makePlayer({ infos: { 1: dashInfo(1) }, complete: new Set(['1']) });
+  mpd.songid = '999';
+  await player.clearAddPlayTrack({ uri: 'tidal:track:1' });
+  mpd.cmds.length = 0;
+  await player.seek(65500);
+  assert.equal(mpd.cmds.filter((c) => c.startsWith('seekcur')).length, 0, 'a failed seek would raise an error toast');
+  assert.equal(mpd.cmds.filter((c) => c === 'status').length, 20, 'it polls for the switch, then gives up');
 });
 
 test('seek gives up quietly when another track starts during the wait', async () => {

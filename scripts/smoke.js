@@ -2,6 +2,7 @@
 // Integration smoke test, run on the device: node /tmp/tidal-smoke.js
 // Requires the plugin to be deployed, started and logged in.
 const io = require('/volumio/node_modules/socket.io-client');
+const net = require('net');
 
 const socket = io.connect('http://127.0.0.1:3000', { reconnection: false });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,6 +19,31 @@ async function getState() {
   const p = once('pushState', 5000);
   socket.emit('getState', '');
   return p;
+}
+
+// Ask MPD itself rather than trusting the core's optimistic position counter, which
+// keeps ticking even when MPD refused to seek.
+function mpdStatus() {
+  return new Promise((resolve, reject) => {
+    const sock = net.connect(6600, '127.0.0.1');
+    let buf = '';
+    let greeted = false;
+    sock.setTimeout(5000, () => { sock.destroy(); reject(new Error('mpd timeout')); });
+    sock.on('error', reject);
+    sock.on('data', (d) => {
+      buf += d.toString();
+      if (!greeted) { if (/^OK MPD[^\n]*\n/.test(buf)) { greeted = true; buf = ''; sock.write('status\n'); } return; }
+      if (/(^|\n)(OK|ACK.*)\n$/.test(buf)) {
+        sock.end();
+        const out = {};
+        for (const line of buf.trim().split('\n')) {
+          const i = line.indexOf(': ');
+          if (i > 0) out[line.slice(0, i)] = line.slice(i + 2);
+        }
+        resolve(out);
+      }
+    });
+  });
 }
 
 async function waitFor(pred, label, timeoutMs = 25000) {
@@ -54,9 +80,20 @@ async function waitFor(pred, label, timeoutMs = 25000) {
   if (!/kHz/.test(String(playing.samplerate))) fail('no sample rate reported: ' + playing.samplerate);
 
   await sleep(6000);
+  const seekStarted = Date.now();
   socket.emit('seek', 60);
-  const sought = await waitFor((s) => s.service === 'tidal' && s.status === 'play' && s.seek >= 58000 && s.seek < 75000, 'seek to 60 s');
-  console.log('after seek:', sought.seek, sought.samplerate, sought.bitdepth);
+  // A HiRes seek only lands once the track is fully cached, so poll MPD (not the core's
+  // optimistic counter) until it really moved, within the plugin's own 30 s budget.
+  let mpd = null;
+  while (Date.now() - seekStarted < 45000) {
+    mpd = await mpdStatus();
+    if (Number(mpd.elapsed) >= 58) break;
+    await sleep(1000);
+  }
+  const elapsed = Number(mpd.elapsed);
+  console.log('after seek: mpd elapsed', mpd.elapsed, 'state', mpd.state, 'audio', mpd.audio, '| took', Math.round((Date.now() - seekStarted) / 1000) + 's');
+  if (!(elapsed >= 58 && elapsed < 150)) fail('MPD did not seek, elapsed=' + mpd.elapsed + ' error=' + (mpd.error || 'none'));
+  if (mpd.state !== 'play') fail('MPD is not playing after the seek: ' + mpd.state);
 
   socket.emit('stop');
   await sleep(1000);

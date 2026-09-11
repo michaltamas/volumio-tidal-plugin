@@ -319,7 +319,11 @@ ControllerTidal.prototype.saveDiagnostics = function (data) {
 
 ControllerTidal.prototype.clearCache = function () {
   const self = this;
-  const protect = self.player.currentTrackId() ? [self.player.currentTrackId()] : [];
+  // Only the track actually playing is spared; a track merely left over from an earlier
+  // session must go, or "clear cache" would quietly keep the largest file on disk.
+  const state = self.commandRouter.volumioGetState();
+  const playing = state && state.service === SERVICE && state.status === 'play' ? self.player.currentTrackId() : null;
+  const protect = playing ? [playing] : [];
   return toKew(self.cache.clear({ protect }).then(() => self.toast('success', 'CACHE_CLEARED')));
 };
 
