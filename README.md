@@ -135,7 +135,8 @@ Volumio UI ──socket.io──▶ Volumio core ──▶ Tidal plugin
                                              ├─ manifest  playback info → direct URL or HLS playlist
                                              ├─ proxy     http://127.0.0.1:7780
                                              │    ├─ cached track  → served with Content-Length + Range
-                                             │    └─ cache miss    → ffmpeg -c:a copy → chunked FLAC, cache filled in parallel
+                                             │    └─ cache miss    → ffmpeg -c:a copy fills the cache at full speed
+                                             │                       while the response follows the growing file
                                              ├─ cache     /data/tidal-cache, size-limited, least-recently-used eviction
                                              └─ player    MPD command sequences (play, prefetch, seek, next, previous)
 
@@ -147,8 +148,8 @@ When a track starts:
 
 1. The plugin asks Tidal for playback information at the configured quality.
 2. For HiRes, Tidal answers with a DASH manifest. The plugin turns it into an HLS playlist and hands MPD a local URL.
-3. The proxy spawns `ffmpeg -c:a copy`, which **remuxes** the segments into a plain FLAC stream. No decoding, no re-encoding, no quality loss, and almost no CPU. Audio starts within about a second.
-4. The same `ffmpeg` run writes the complete track into the cache, so a replay or a seek is served straight from disk.
+3. The proxy spawns `ffmpeg -c:a copy`, which **remuxes** the segments into a plain FLAC file in the cache. No decoding, no re-encoding, no quality loss, and almost no CPU. The download runs at full network speed and is deliberately not attached to MPD's socket: were MPD to read it directly, the download would be throttled to playback speed and the seekable copy would only exist once the track had finished.
+4. MPD reads that file while it is still being written, so audio starts within about a second, and a replay or a seek is then served straight from disk.
 5. For AAC, there is no manifest to unpack: MPD gets Tidal's CDN URL directly and the proxy stays out of the way.
 
 Because playback runs through MPD, the sample rate and bit depth shown in the Volumio interface are the ones MPD actually decoded.
@@ -166,14 +167,14 @@ The quality you receive still depends on your subscription and on the track. A H
 
 ## Seeking and the disk cache
 
-A live remuxed stream has no known length, so MPD cannot seek in it. The plugin solves this with the cache:
+A file that is still being written has no known length, so MPD cannot seek in it. The plugin solves this with the cache:
 
-- While a track plays, the full FLAC is written to `/data/tidal-cache` in the background.
-- Seeking backwards to the very beginning restarts the live stream immediately.
-- Any other seek waits for the cached file to be complete, then reloads the track from disk and jumps to the requested position. Typically this is a few seconds for CD quality and up to about 30 seconds for 24-bit / 192 kHz on a slow connection. Playback continues while the plugin waits.
+- When a track starts, it is downloaded at full network speed, independently of playback. A 24-bit / 96 kHz album track of around 170 MB lands on disk in roughly ten seconds on a fast connection; CD quality takes two or three.
+- Playback begins about a second in and reads the same file while it grows.
+- Seeking back to the very start restarts the stream immediately. Any other seek waits for the download to finish, then reloads the track from disk and jumps to the requested position, so a seek made a few seconds into a track lands at once. Playback continues while the plugin waits, and it gives up after 30 seconds rather than leaving you waiting indefinitely.
 - Cached tracks are reused on the next play and evicted oldest-first once the configured size limit is reached.
 
-A 24-bit / 192 kHz track occupies roughly 100 to 250 MB, so raise the cache limit if you mostly listen to HiRes material.
+A 24-bit / 192 kHz track occupies roughly 100 to 250 MB, so raise the cache limit if you mostly listen to HiRes material. On a slow connection, expect the first seek in a long HiRes track to wait for the download.
 
 ## Development
 
@@ -218,12 +219,12 @@ Everything under `lib/` takes its `fetch`, `spawn`, `fs` and clock as parameters
 | *Tidal access was revoked* | The refresh token is no longer valid, usually because the device was removed from the Tidal account. Log in again. |
 | Playback starts and immediately skips | The track is unavailable in your country or not streamable. The toast message carries Tidal's own explanation. |
 | No sound, no error | Check that `ffmpeg` exists on the player (`which ffmpeg`) and that nothing else occupies port 7780 (`ss -ltnp \| grep 7780`). |
-| Seeking says *the track is still downloading* | The cache has not finished yet. Wait a moment and try again; a slow connection with a 24/192 track is the usual cause. |
+| Seeking says *the track is still downloading* | The download has not finished yet. Wait a moment and try again; a slow connection with a 24/192 track is the usual cause. |
 | Anything else | Enable *Debug logging* and read the log: `sudo journalctl -u volumio -f \| grep -i tidal` |
 
 ## Known limitations
 
-- Seeking in a HiRes track only becomes available once that track is fully cached.
+- Seeking in a HiRes track only becomes available once that track has finished downloading, normally a few seconds after it starts.
 - Favourites and playlists are read-only; nothing is written back to Tidal.
 - Videos, lyrics and Tidal Connect (casting from the Tidal app) are out of scope.
 - The plugin uses Tidal's non-public API. Tidal can change or restrict it at any time, which would require an update here.
