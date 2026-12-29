@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Installation on Volumio 3, which runs Node.js 14. The plugin now falls back to Node's `https` module where the built-in `fetch` is missing, and `package.json` no longer limits it to Volumio 4 and Node.js 20.
+
 ## [0.1.0] - 2026-09-11
 
 First public release.

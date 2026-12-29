@@ -28,3 +28,18 @@ jobs:
           bash -n install.sh
           bash -n uninstall.sh
           bash -n scripts/deploy.sh
+
+  # Volumio 3 runs Node 14.15.4, which lacks the test runner the unit suite needs, so
+  # only check that every module parses and loads there.
+  volumio3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js 14.15.4
+        uses: actions/setup-node@v4
+        with:
+          node-version: '14.15.4'
+      - name: Install dependencies
+        run: npm install --omit=dev --no-audit --no-fund
+      - name: Load the plugin
+        run: node -e "require('./index.js')"
