@@ -6,6 +6,7 @@ const path = require('path');
 
 const { TidalAuth, AuthError } = require('./lib/auth');
 const { TidalApi } = require('./lib/api');
+const { createFetch } = require('./lib/fetch');
 const { TidalBrowser } = require('./lib/browse');
 const { TrackCache } = require('./lib/cache');
 const { TrackProxy } = require('./lib/proxy');
@@ -90,10 +91,11 @@ ControllerTidal.prototype.getConfigurationFiles = function () {
 ControllerTidal.prototype.onStart = function () {
   const self = this;
   const log = self.log();
+  const fetch = globalThis.fetch || createFetch(); // Volumio 3 runs Node 14, without fetch
   self.loadI18n();
   self.mpdPlugin = self.commandRouter.pluginManager.getPlugin('music_service', 'mpd');
-  self.auth = new TidalAuth({ store: self.configStore(), fetch: globalThis.fetch, logger: log });
-  self.api = new TidalApi({ auth: self.auth, fetch: globalThis.fetch, logger: log });
+  self.auth = new TidalAuth({ store: self.configStore(), fetch, logger: log });
+  self.api = new TidalApi({ auth: self.auth, fetch, logger: log });
   self.browser = new TidalBrowser({ api: self.api, auth: self.auth, i18n: (k) => self.t(k), coreI18n: (k) => self.commandRouter.getI18nString(k), logger: log });
   self.cache = new TrackCache({ dir: CACHE_DIR, limitBytes: self.cacheLimitBytes(), logger: log });
   self.player = new TidalPlayer({
