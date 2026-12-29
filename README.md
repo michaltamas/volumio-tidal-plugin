@@ -193,6 +193,7 @@ scripts/deploy.sh --smoke      # ...and run an end-to-end check on the player
 |---|---|
 | `index.js` | The Volumio controller: lifecycle, settings UI, login flow, delegation |
 | `lib/auth.js` | Device-code login, token storage and refresh |
+| `lib/fetch.js` | Minimal `fetch` for Volumio 3, whose Node.js 14 has none |
 | `lib/api.js` | Tidal API client: authentication, response cache, paging, 401 and 429 handling |
 | `lib/browse.js` | Browse tree, search, queue expansion, *go to artist/album* |
 | `lib/items.js` | Tidal objects mapped to Volumio list and queue items |

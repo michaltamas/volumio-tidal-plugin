@@ -33,6 +33,7 @@ This copies the working tree to the device, installs dependencies there, restart
 
 - **Tests first.** A bug fix comes with a test that fails before it and passes after it. A new feature comes with tests for its behaviour.
 - **No new runtime dependencies.** Only `kew` and `v-conf` are allowed, because Volumio already ships them. Use Node's built-in `fetch`, `http` and `child_process` instead.
+- **Keep Node 14 working.** Volumio 3 runs Node 14.15.4, so code outside `test/` must not use newer syntax or APIs without a fallback, as `lib/fetch.js` does for `fetch`.
 - **Keep modules focused.** `index.js` talks to Volumio; everything else lives in a `lib/` module with one clear responsibility.
 - **Do not log secrets.** Access tokens, refresh tokens and signed CDN URLs never belong in the log, not even behind the debug switch.
 - **Explain the why.** Comments should record the reason for a non-obvious decision, especially where Volumio's or Tidal's behaviour forced it.
@@ -49,4 +50,4 @@ Waiting for the cache made a restart feel broken on long HiRes tracks.
 
 ## Pull requests
 
-Say what changed, why, and how you tested it. State explicitly whether you ran it on a real device and which Volumio version. CI runs the unit suite on Node 20 and 22; it must be green.
+Say what changed, why, and how you tested it. State explicitly whether you ran it on a real device and which Volumio version. CI runs the unit suite on Node 20 and 22 and loads the plugin on Node 14; it must be green.
